@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>狐狐の照片墙</title>
+    <link rel="stylesheet" href="font-awesome-4.7.0/css/font-awesome.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* ===== 淡蓝色半透明动漫背景 ===== */
+        body {
+            background: linear-gradient(180deg,
+                    rgba(180, 215, 255, 0.35) 0%,
+                    rgba(200, 230, 255, 0.25) 50%,
+                    rgba(170, 210, 250, 0.35) 100%),
+                url('./背景.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+        }
+
+        /* ===== 照片卡片 ===== */
+        .photo-item {
+            break-inside: avoid;
+            margin-bottom: 12px;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+            background: #fff;
+            cursor: pointer;
+        }
+        .photo-item:hover {
+            transform: translateY(-4px) scale(1.02);
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+        }
+        .photo-item img {
+            width: 100%;
+            display: block;
+        }
+        .photo-item .photo-caption {
+            padding: 10px 12px;
+            font-size: 13px;
+            color: #5a5a7a;
+            background: rgba(255, 255, 255, 0.9);
+            text-align: center;
+        }
+
+        /* ===== 筛选按钮 ===== */
+        .filter-btn {
+            padding: 6px 18px;
+            border-radius: 9999px;
+            font-size: 14px;
+            color: #5a5a8a;
+            background: rgba(255, 255, 255, 0.7);
+            border: 1px solid rgba(120, 150, 200, 0.4);
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+        .filter-btn.active {
+            background: linear-gradient(135deg, #ff9ecb, #ff6fb0);
+            color: #fff;
+            border-color: transparent;
+            box-shadow: 0 4px 12px rgba(255, 111, 176, 0.4);
+        }
+
+        /* ===== 照片灯箱 ===== */
+        #lightbox {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.85);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 99999;
+            padding: 20px;
+        }
+        #lightbox img {
+            max-width: 90%;
+            max-height: 90%;
+            border-radius: 8px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
+        }
+        #lightbox .close {
+            position: absolute;
+            top: 20px;
+            right: 28px;
+            font-size: 34px;
+            color: #fff;
+            cursor: pointer;
+            opacity: 0.8;
+        }
+        #lightbox .close:hover { opacity: 1; }
+    </style>
+</head>
+
+<body class="min-h-screen text-white">
+
+    <!-- ===== 顶部导航 ===== -->
+    <nav class="glass rounded-xl p-3 flex flex-wrap justify-between items-center max-w-6xl mx-auto w-full mt-4"
+        style="background: rgba(255,255,255,0.6); backdrop-filter: blur(12px); border:1px solid rgba(255,255,255,0.4);">
+        <span class="font-bold text-lg" style="color:#5a5a8a;">狐狐の照片墙</span>
+        <div class="flex gap-3 md:gap-5 text-sm" style="color:#5a5a8a;">
+                <a href="../index.html" class="hover:text-pink-300">首页</a>
+                <a href="../2.1、个人页面/2、个人页面.html" class="hover:text-pink-300">博客</a>
+                <a href="../3.1、项目页面/3、项目页面.html" class="hover:text-pink-300">项目</a>
+                <a href="../6、照片墙/照片墙.html" class="hover:text-pink-300">图片墙</a>
+                <a href="../4、歌曲页面/歌曲页面.html" class="hover:text-pink-300">音乐</a>
+                <a href="../8、说说页面/说说页面.html" class="hover:text-pink-300">说说</a>
+                <a href="../8、说说页面/说说页面.html" class="hover:text-pink-300">留言</a>
+                <a href="../9、关于我/关于我 页面.html" class="hover:text-pink-300">关于</a>
+        </div>
+    </nav>
+
+    <!-- ===== 大标题 ===== -->
+    <div class="max-w-6xl mx-auto px-4 mt-8 mb-4 flex items-center justify-between flex-wrap gap-3">
+        <h1 class="text-3xl md:text-4xl font-serif font-bold drop-shadow"
+            style="color:#ff6fb0;">
+            📸 画廊 · 光影集
+        </h1>
+        <span id="photoCount" class="text-sm" style="color:#5a5a8a;">共 <b id="totalCount">0</b> 张</span>
+    </div>
+
+    <!-- ===== 筛选选项卡 ===== -->
+    <div class="max-w-6xl mx-auto px-4 mb-6 flex gap-3 flex-wrap">
+        <button class="filter-btn active" data-filter="all">全部</button>
+        <button class="filter-btn" data-filter="landscape">横图</button>
+        <button class="filter-btn" data-filter="portrait">竖图</button>
+        <button class="filter-btn" data-filter="square">方图</button>
+    </div>
+
+    <!-- ===== 瀑布流照片墙 ===== -->
+    <div id="masonry" class="max-w-6xl mx-auto px-4 columns-1 sm:columns-2 lg:columns-4 gap-3 pb-10"></div>
+
+    <!-- ===== 灯箱 ===== -->
+    <div id="lightbox">
+        <span class="close" onclick="closeLightbox()">&times;</span>
+        <img id="lightboxImg" src="" alt="照片">
+    </div>
+
+    <script>
+        // ===== 照片数据：在这里填你自己的图片 =====
+        // 横图 landscape / 竖图 portrait / 方图 square
+        const photos = [
+            { src: "../1、注册页面/1.jpg", caption: "", type: "portrait" },
+            { src: "../2、个人页面/背景.jpg", caption: "", type: "landscape" },
+            { src: "../2、个人页面/背景2.jpeg", caption: "", type: "square" },
+            { src: "../2、个人页面/页面图片.jpg", caption: "", type: "portrait" },
+            { src: "../2、个人页面/夜间图片.jpg", caption: "", type: "landscape" },
+            { src: "../3、项目页面/1、图片/背景2.jpg", caption: "", type: "portrait" },
+            { src: "../2、个人页面 音乐/音乐1.jpeg", caption: "", type: "portrait" },
+            { src: "../3、项目页面/1、图片/背景3.png", caption: "", type: "portrait" },
+            { src: "../3、项目页面/1、图片/背景5.png", caption: "", type: "portrait" },
+            { src: "../3、项目页面/1、图片/背景4.png", caption: "", type: "portrait" },
+            { src: "../3.3、linux项目学习帖子/2、VMware Workstation 部署 Arch Linux 虚拟机实验报告/图片1.jpeg", caption: "", type: "portrait" },
+            { src: "../3.3、linux项目学习帖子/3、基于archinstall脚本实现Arch Linux虚拟机桌面环境安装/图片1.jpeg", caption: "", type: "portrait" },
+            { src: "../3、项目页面/1、图片/背景1.jpg", caption: "", type: "portrait" },
+            // ⬇️ 往下加更多，格式：{ src: "路径", caption: "标题", type: "横图/竖图/方图" }
+        ];
+
+        const masonry = document.getElementById('masonry');
+        const totalCount = document.getElementById('totalCount');
+        totalCount.textContent = photos.length;
+
+        let currentFilter = 'all';
+
+        // 渲染照片墙
+        function renderPhotos() {
+            masonry.innerHTML = "";
+            const list = currentFilter === 'all'
+                ? photos
+                : photos.filter(p => p.type === currentFilter);
+
+            list.forEach((p, i) => {
+                const item = document.createElement('div');
+                item.className = 'photo-item';
+                item.innerHTML = `
+                    <img src="${p.src}" alt="${p.caption}" loading="lazy">
+                    <div class="photo-caption">${p.caption}</div>
+                `;
+                // 点击放大
+                item.onclick = () => openLightbox(p.src, p.caption);
+                masonry.appendChild(item);
+            });
+        }
+
+        // 筛选切换
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.onclick = () => {
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentFilter = btn.dataset.filter;
+                renderPhotos();
+            };
+        });
+
+        // 灯箱
+        function openLightbox(src, cap) {
+            document.getElementById('lightboxImg').src = src;
+            document.getElementById('lightboxImg').alt = cap;
+            document.getElementById('lightbox').style.display = 'flex';
+        }
+        function closeLightbox() {
+            document.getElementById('lightbox').style.display = 'none';
+        }
+        document.getElementById('lightbox').onclick = (e) => {
+            if (e.target.id === 'lightbox') closeLightbox();
+        };
+
+        // 初始化
+        renderPhotos();
+    </script>
+</body>
+</html>

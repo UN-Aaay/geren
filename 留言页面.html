@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>狐狐の留言板</title>
+  <link rel="stylesheet" href="font-awesome-4.7.0/css/font-awesome.min.css">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* ===== 动漫背景 ===== */
+    body {
+      background: linear-gradient(180deg,
+        rgba(160, 130, 230, 0.30) 0%,
+        rgba(200, 150, 230, 0.20) 50%,
+        rgba(150, 120, 240, 0.30) 100%),
+        url('./背景.jpg');
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      min-height: 100vh;
+      padding: 16px;
+    }
+
+    /* ===== 玻璃拟态面板 ===== */
+    .glass-panel {
+      background: rgba(255, 255, 255, 0.35);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.5);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+      border-radius: 24px;
+    }
+
+    /* ===== 输入框 ===== */
+    .glass-input {
+      background: rgba(255, 255, 255, 0.55);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255, 255, 255, 0.6);
+      border-radius: 12px;
+      padding: 12px 16px;
+      width: 100%;
+      color: #5a3a7a;
+      outline: none;
+      transition: box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+    .glass-input::placeholder {
+      color: rgba(90, 58, 122, 0.5);
+    }
+    .glass-input:focus {
+      border-color: #ff6fb0;
+      box-shadow: 0 0 0 3px rgba(255, 111, 176, 0.25);
+    }
+
+    /* ===== 按钮 ===== */
+    .btn-clear {
+      background: linear-gradient(135deg, #a5d0ff, #7cb8ff);
+      color: #fff;
+    }
+    .btn-submit {
+      background: linear-gradient(135deg, #ff9ecb, #c46bff);
+      color: #fff;
+    }
+    .btn-clear,
+    .btn-submit {
+      border-radius: 9999px;
+      padding: 10px 24px;
+      font-size: 15px;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
+    }
+    .btn-clear:hover,
+    .btn-submit:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    /* ===== 留言卡片 ===== */
+    .msg-card {
+      background: linear-gradient(135deg, rgba(255, 158, 203, 0.55), rgba(196, 107, 255, 0.45));
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+    .msg-avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ff9ecb, #c46bff);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 18px;
+      font-weight: bold;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    }
+    .msg-name {
+      font-weight: bold;
+      color: #ff6fb0;
+      font-size: 15px;
+    }
+    .msg-time {
+      font-size: 12px;
+      color: rgba(90, 58, 122, 0.6);
+      margin-top: 2px;
+    }
+    .msg-body {
+      color: #4a2a6a;
+      font-size: 14px;
+      margin-top: 6px;
+      line-height: 1.5;
+    }
+
+    /* 留言列表滚动 */
+    #msgList {
+      max-height: 520px;
+      overflow-y: auto;
+      padding-right: 6px;
+    }
+    #msgList::-webkit-scrollbar {
+      width: 6px;
+    }
+    #msgList::-webkit-scrollbar-thumb {
+      background: rgba(196, 107, 255, 0.4);
+      border-radius: 3px;
+    }
+    #msgList::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.3);
+    }
+  </style>
+</head>
+<body>
+  <!-- ===== 顶部导航 ===== -->
+  <nav class="glass rounded-xl p-3 flex flex-wrap justify-between items-center max-w-6xl mx-auto w-full mb-6"
+    style="background: rgba(255,255,255,0.6); backdrop-filter: blur(12px); border:1px solid rgba(255,255,255,0.4);">
+    <span class="font-bold text-lg" style="color:#5a5a8a;">狐狐の留言板</span>
+    <div class="flex gap-3 md:gap-5 text-sm" style="color:#5a5a8a;">
+      <a href="../index.html" class="hover:text-pink-300">首页</a>
+      <a href="../2.1、个人页面/2、个人页面.html" class="hover:text-pink-300">博客</a>
+      <a href="../3.1、项目页面/3、项目页面.html" class="hover:text-pink-300">项目</a>
+      <a href="../6、照片墙/照片墙.html" class="hover:text-pink-300">图片墙</a>
+      <a href="../4、歌曲页面/歌曲页面.html" class="hover:text-pink-300">音乐</a>
+      <a href="../8、说说页面/说说页面.html" class="hover:text-pink-300">说说</a>
+      <!-- ⚠️ 这里你现在指向说说页面，记得改成留言板自己的html路径 -->
+      <a href="../8、说说页面/说说页面.html" class="hover:text-pink-300">留言</a>
+      <a href="../9、关于我/关于我 页面.html" class="hover:text-pink-300">关于</a>
+    </div>
+  </nav>
+
+  <!-- ===== 玻璃面板 主体留言板 ===== -->
+  <div class="flex justify-center">
+    <div class="glass-panel w-full max-w-5xl p-6 md:p-8">
+      <!-- 标题 -->
+      <div class="flex items-center gap-3 mb-6">
+        <i class="fa fa-comments text-2xl" style="color:#ff6fb0;"></i>
+        <h1 class="text-2xl md:text-3xl font-serif font-bold" style="color:#5a3a7a;">狐狐の留言板</h1>
+        <span class="text-xs ml-auto" style="color:rgba(90,58,122,0.6);" id="msgTotal">共 0 条留言</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- ===== 左侧：输入区 ===== -->
+        <div>
+          <h2 class="font-bold mb-4" style="color:#5a3a7a;"><i class="fa fa-pencil-square-o mr-2"></i>留言建议</h2>
+          <label class="text-xs mb-1 block" style="color:rgba(90,58,122,0.7);">昵称</label>
+          <input type="text" id="nickInput" class="glass-input mb-4" placeholder="请输入你的昵称">
+
+          <label class="text-xs mb-1 block" style="color:rgba(90,58,122,0.7);">留言内容</label>
+          <textarea id="msgInput" rows="6" class="glass-input mb-4 resize-none" placeholder="请输入留言内容"></textarea>
+
+          <div class="flex gap-3 mt-2">
+            <button class="btn-clear flex-1" onclick="clearAll()">
+              <i class="fa fa-trash mr-1"></i>清空
+            </button>
+            <button class="btn-submit flex-1" onclick="submitMsg()">
+              <i class="fa fa-send mr-1"></i>提交
+            </button>
+          </div>
+        </div>
+
+        <!-- ===== 右侧：留言列表 ===== -->
+        <div>
+          <h2 class="font-bold mb-4" style="color:#5a3a7a;"><i class="fa fa-list-alt mr-2"></i>留言板</h2>
+          <div id="msgList"></div>
+          <p id="emptyTip" class="text-center text-sm mt-6" style="color:rgba(90,58,122,0.5);">还没有留言，来抢沙发吧～</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ===== localStorage 存储键名 =====
+    const STORAGE_KEY = 'foxMessageBoard';
+    let messages = loadMessages();
+
+    // 读取留言
+    function loadMessages() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          return JSON.parse(saved);
+        }
+      } catch (e) {
+        // 解析失败使用默认留言
+      }
+      // 默认示例留言
+      return [
+        { name: "初音未来", time: "2025/9/22 16:41:47", body: "我是初音未来！" },
+        { name: "初音未来", time: "2025/9/22 16:42:10", body: "记得三连哦！" },
+        { name: "狐狐", time: "2026/1/1 00:00:00", body: "欢迎光临狐狐の宝藏之地～" },
+      ];
+    }
+
+    // 保存留言到 localStorage
+    function saveMessages() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(messages));
+      } catch (e) {
+        // 存储失败静默忽略
+      }
+    }
+
+    const msgList = document.getElementById('msgList');
+    const emptyTip = document.getElementById('emptyTip');
+    const msgTotal = document.getElementById('msgTotal');
+
+    // 头像颜色池
+    const avatarColors = [
+      'linear-gradient(135deg,#ff9ecb,#c46bff)',
+      'linear-gradient(135deg,#7cb8ff,#a5d0ff)',
+      'linear-gradient(135deg,#ffb36b,#ff7b6b)',
+      'linear-gradient(135deg,#6bffb8,#6bd8ff)',
+    ];
+
+    // 获取当前格式化时间
+    function formatNow() {
+      const d = new Date();
+      const p = n => String(n).padStart(2, '0');
+      return `${d.getFullYear()}/${p(d.getMonth() + 1)}/${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+    }
+
+    // 渲染留言列表
+    function render() {
+      msgList.innerHTML = "";
+      emptyTip.style.display = messages.length ? 'none' : 'block';
+      msgTotal.textContent = `共 ${messages.length} 条留言`;
+
+      messages.forEach((m, i) => {
+        const card = document.createElement('div');
+        card.className = 'msg-card';
+        const color = avatarColors[i % avatarColors.length];
+        card.innerHTML = `
+          <div class="flex items-start gap-3">
+            <div class="msg-avatar" style="background:${color};">${escapeHtml(m.name[0])}</div>
+            <div class="flex-1">
+              <div class="msg-name">${escapeHtml(m.name)}</div>
+              <div class="msg-time">发布于:${m.time}</div>
+              <div class="msg-body">${escapeHtml(m.body)}</div>
+            </div>
+          </div>
+        `;
+        msgList.appendChild(card);
+      });
+    }
+
+    // XSS 转义
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    // 提交留言
+    function submitMsg() {
+      const nick = document.getElementById('nickInput').value.trim();
+      const body = document.getElementById('msgInput').value.trim();
+      if (!nick || !body) {
+        alert('请填写昵称和留言内容');
+        return;
+      }
+      messages.push({ name: nick, time: formatNow(), body: body });
+      saveMessages();
+      render();
+      document.getElementById('nickInput').value = '';
+      document.getElementById('msgInput').value = '';
+      msgList.scrollTop = msgList.scrollHeight;
+    }
+
+    // 清空输入框
+    function clearAll() {
+      document.getElementById('nickInput').value = '';
+      document.getElementById('msgInput').value = '';
+    }
+
+    // 管理员清空全部留言（控制台调用 clearAllMessageBoard()）
+    function clearAllMessageBoard() {
+      if (confirm("确定清空所有留言？此操作不可恢复！")) {
+        messages.length = 0;
+        saveMessages();
+        render();
+      }
+    }
+
+    // 初始化渲染
+    render();
+  </script>
+</body>
+</html>

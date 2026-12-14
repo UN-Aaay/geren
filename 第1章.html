@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>小说阅读页</title>
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+body{
+    background: #f0eef8;
+    padding: 24px 16px;
+    font-family: "Microsoft Yahei", sans-serif;
+    background-image: radial-gradient(#e2dff2 1px, transparent 1px);
+    background-size: 20px 20px;
+}
+
+/* ========== 顶部导航栏 毛玻璃样式（和你站点统一） ========== */
+nav.glass{
+    background: rgba(255,255,255,0.18);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.25);
+    border-radius: 12px;
+    padding: 12px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    max-width: 780px;
+    margin: 0 auto 30px auto;
+    width: 100%;
+}
+nav.glass .logo-group{
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+nav.glass .logo-group img{
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    object-fit: cover;
+}
+nav.glass .logo-group span{
+    font-weight: bold;
+    font-size: 18px;
+    color: #4b2e18;
+}
+nav.glass .nav-links{
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    font-size: 14px;
+}
+nav.glass .nav-links a{
+    color: #4b2e18;
+    text-decoration: none;
+    transition: color 0.2s;
+}
+nav.glass .nav-links a:hover{
+    color: #f9a8d4; /* pink-300 */
+}
+
+/* ========== 阅读主容器 粉色二次元风格 ========== */
+.read-box{
+    max-width:780px;
+    margin:0 auto;
+    background:#fff8fb;
+    border-radius:20px;
+    padding:36px 32px;
+    border:2px solid #f8c8dd;
+    box-shadow:0 8px 24px rgba(224,140,175,0.16);
+}
+/* 章节标题 */
+.chapter-title{
+    text-align:center;
+    font-size:26px;
+    color:#c84778;
+    font-weight:bold;
+    margin-bottom:24px;
+    letter-spacing:2px;
+}
+.chapter-title::before{
+    content:"✧";
+    color:#f9a8d4;
+    margin-right:10px;
+}
+.chapter-title::after{
+    content:"✧";
+    color:#f9a8d4;
+    margin-left:10px;
+}
+/* 正文区域 */
+.content-text{
+    font-size:18px;
+    line-height:2.1;
+    color:#553344;
+    text-indent:2em;
+}
+.content-text p{
+    margin-bottom:16px;
+}
+/* 翻页按钮组 */
+.page-btn-group{
+    margin-top:36px;
+    display:flex;
+    justify-content:space-between;
+    gap:16px;
+}
+.page-btn{
+    flex:1;
+    text-align:center;
+    padding:12px;
+    border:2px solid #f099b8;
+    border-radius:12px;
+    background:#fff;
+    color:#c84778;
+    text-decoration:none;
+    font-size:16px;
+    transition:0.25s ease;
+}
+.page-btn:hover{
+    background:#fce4ee;
+    transform: translateY(-2px);
+    box-shadow:0 4px 10px rgba(240,153,184,0.22);
+}
+.back-catalog{
+    background:#ffe8f2;
+}
+</style>
+</head>
+<body>
+    <!-- 顶部导航 -->
+    <nav class="glass">
+        <div class="logo-group">
+            <img src="../2、个人页面/头像.jpg" alt="logo" />
+            <span>huhuの宝藏之地</span>
+        </div>
+        <div class="nav-links">
+            <a href="../index.html">首页</a>
+            <a href="../3.1、项目页面/3、项目页面.html">项目</a>
+            <a href="../6、照片墙/照片墙.html">图片墙</a>
+            <a href="../4、歌曲页面/歌曲页面.html">音乐</a>
+            <a href="../8、说说页面/说说页面.html">说说</a>
+            <a href="../7、留言页面/留言页面.html">留言</a>
+            <a href="../9、关于我/关于我 页面.html">关于</a>
+        </div>
+    </nav>
+
+    <!-- 阅读主体 -->
+    <div class="read-box">
+        <h2 class="chapter-title">第一章</h2>
+        <div class="content-text">
+            <p>这里放小说正文，段落会自动首行缩进。</p>
+            <p>你可以直接复制粘贴文字，每一段用p标签包裹。</p>
+            <p>配色是柔和粉调，不会刺眼，适合长时间阅读。</p>
+        </div>
+        <!-- 翻页按钮 -->
+        <div class="page-btn-group">
+            <a href="#" class="page-btn">上一章</a>
+            <a href="../12、小说页面/小说页面.html" class="page-btn back-catalog">返回目录</a>
+            <a href="#" class="page-btn">下一章</a>
+        </div>
+    </div>
+</body>
+</html>

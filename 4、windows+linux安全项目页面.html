@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>归档与探索</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="font-awesome-4.7.0/css/font-awesome.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#b4b8ff',
+                    },
+                    fontFamily: {
+                        serif: ['Georgia', 'serif']
+                    }
+                }
+            }
+        };
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .glass {
+                background: rgba(32, 38, 62, 0.42);
+                backdrop-filter: blur(14px);
+                -webkit-backdrop-filter: blur(14px);
+                border: 1px solid rgba(255, 255, 255, 0.1);
+            }
+            .glass-nav {
+                background: linear-gradient(
+                    180deg,
+                    rgba(20, 24, 48, 0.55) 0%,
+                    rgba(24, 28, 56, 0.35) 100%
+                );
+                backdrop-filter: blur(18px);
+                -webkit-backdrop-filter: blur(18px);
+                border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            }
+            .glass-input {
+                background: rgba(45, 52, 85, 0.4);
+                backdrop-filter: blur(10px);
+            }
+            .glass-tag {
+                background:rgba(48,56,90,0.45);
+                border:1px solid rgba(255,255,255,0.08);
+            }
+            .glass-tag-active{
+                background:rgba(90,100,220,0.45);
+                border:1px solid rgba(160,170,255,0.35);
+            }
+            .star {
+                position: absolute;
+                width:4px;
+                height:4px;
+                background:#88ffbc;
+                border-radius:99px;
+                box-shadow:0 0 8px #88ffbc;
+                animation: twinkle 4s infinite ease-in-out;
+            }
+            .nav-link {
+                position: relative;
+                color: rgba(255, 255, 255, 0.72);
+                font-size:13px;
+                padding:6px 10px;
+                transition: color 0.25s ease;
+            }
+            .nav-link:hover {
+                color:#ffffff;
+            }
+            .nav-link::after{
+                content:"";
+                position:absolute;
+                left:10px;
+                right:10px;
+                bottom:2px;
+                height:1px;
+                background:linear-gradient(90deg, transparent, rgba(180,184,255,0.6), transparent);
+                transform:scaleX(0);
+                transform-origin:center;
+                transition:transform 0.3s ease;
+            }
+            .nav-link:hover::after{
+                transform:scaleX(1);
+            }
+            .timeline-line{
+                @apply absolute left-1/2 top-0 bottom-0 w-0.5 bg-indigo-400/30 -translate-x-1/2 hidden md:block;
+            }
+            .timeline-dot{
+                @apply absolute w-4 h-4 rounded-full bg-indigo-400 border-2 border-slate-900 z-10 hidden md:block;
+            }
+            @keyframes twinkle {
+                0%,100% { opacity:0.2; transform:scale(0.7); }
+                50% { opacity:0.95; transform:scale(1.15); }
+            }
+        }
+    </style>
+</head>
+
+<body class="min-h-screen text-white overflow-x-hidden">
+    <!-- 背景图，你可以替换为你的二次元壁纸 -->
+    <div class="fixed inset-0 -z-10 bg-[#181b30]">
+        <div class="absolute inset-0 bg-[url('../3、项目页面/1、图片/背景7.jpg')] bg-cover bg-center opacity-35">
+        </div>
+        <!-- 闪烁星星光点 -->
+        <div class="star" style="top: 12%; left:8%"></div>
+        <div class="star" style="top:24%; left:43%;animation-delay:1s"></div>
+        <div class="star" style="top:18%; left:61%;animation-delay:2.2s"></div>
+        <div class="star" style="top:37%; left:69%;animation-delay:0.6s"></div>
+        <div class="star" style="top:47%; left:25%;animation-delay:3s"></div>
+        <div class="star" style="top:63%; left:85%;animation-delay:1.4s"></div>
+        <div class="star" style="top:84%; left:11%;animation-delay:2.7s"></div>
+    </div>
+
+    <!-- 导航栏 -->
+    <header class="glass-nav sticky top-0 z-40 w-full">
+        <div class="container mx-auto px-4 md:px-8">
+            <div class="flex items-center justify-between h-16">
+                <a href="#" class="flex items-center gap-2">
+                    <img src="../2、个人页面/头像.jpg" alt="avatar"
+                        class="w-8 h-8 rounded-full border border-white/20 object-cover" />
+                    <span class="font-semibold tracking-wide text-[15px]">huhu <span
+                            class="text-primary">⚡宝藏之地</span></span>
+                </a>
+                <nav class="hidden lg:flex items-center gap-1">
+                    <a href="../index.html" class="nav-link">首页</a>
+                    <a href="../2.1、个人页面/2、个人页面.html" class="nav-link">博客</a>
+                    <a href="../6、照片墙/照片墙.html" class="nav-link">图片墙</a>
+                    <a href="../4、歌曲页面/歌曲页面.html" class="nav-link">音乐</a>
+                    <a href="../8、说说页面/说说页面.html" class="nav-link">说说</a>
+                    <a href="../7、留言页面/留言页面.html" class="nav-link">留言</a>
+                    <a href="#" class="nav-link">关于</a>
+                </nav>
+                <button class="lg:hidden glass p-2 rounded-lg"><i class="fa fa-bars"></i></button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 md:px-8 py-10">
+        <!-- 标题 -->
+        <div class="text-center mb-8">
+            <h1 class="text-[clamp(1.8rem,3vw,2.8rem)] font-bold tracking-wide">💻Windows + Linux 系统安全</h1>
+            <p class="text-primary text-sm mt-1">📎 总计 77 篇研究记录</p>
+        </div>
+
+        <!-- 搜索框 -->
+        <div class="w-full max-w-xl mx-auto mb-6">
+            <div class="glass-input rounded-lg px-4 py-2.5 flex items-center gap-3">
+                <i class="fa fa-search text-slate-400"></i>
+                <input type="text" placeholder="搜寻被封存的知识..."
+                    class="bg-transparent outline-none flex-1 text-white placeholder:text-slate-400 text-sm" />
+            </div>
+        </div>
+
+        <!-- 标签筛选栏 -->
+        <div class="glass rounded-xl p-3 mb-12 max-w-3xl mx-auto">
+            <div class="flex flex-wrap gap-2 text-xs">
+                <span class="glass-tag-active px-2.5 py-1 rounded-md cursor-pointer">全部档案</span>
+                <span class="glass-tag px-2.5 py-1 rounded-md cursor-pointer">① 基础入门：命令行与文件系统</span>
+                <span class="glass-tag px-2.5 py-1 rounded-md cursor-pointer">理解目录结构</span>
+                <span class="glass-tag px-2.5 py-1 rounded-md cursor-pointer">基础高频命令</span>
+                <span class="glass-tag px-2.5 py-1 rounded-md cursor-pointer">文件权限</span>
+                <span class="glass-tag px-2.5 py-1 rounded-md cursor-pointer">用户管理</span>
+                <span class="glass-tag px-2.5 py-1 rounded-md cursor-pointer">软件包管理器</span>
+                <span class="glass-tag px-2.5 py-1 rounded-md cursor-pointer">② 中级：Shell 与系统运维</span>
+                <span class="glass-tag px-2.5 py-1 rounded-md cursor-pointer">环境变量</span>
+                <span class="glass-tag px-2.5 py-1 rounded-md cursor-pointer">进程管理</span>
+                <span class="glass-tag px-2.5 py-1 rounded-md cursor-pointer">服务管理</span>
+                <span class="glass-tag px-2.5 py-1 rounded-md cursor-pointer">简单 Shell 脚本，循环、判断，实现自动化小工具</span>
+                <span class="glass-tag px-2.5 py-1 rounded-md cursor-pointer">网络命令</span>
+                <span class="glass-tag px-2.5 py-1 rounded-md cursor-pointer">③ 进阶</span>
+                <span class="glass-tag px-2.5 py-1 rounded-md cursor-pointer">磁盘挂载、压缩解压、日志查看</span>
+                <span class="glass-tag px-2.5 py-1 rounded-md cursor-pointer">防火墙，定时任务</span>
+                <span class="glass-tag px-2.5 py-1 rounded-md cursor-pointer">搭建简单服务（web、ftp）</span>
+                <span class="glass-tag px-2.5 py-1 rounded-md cursor-pointer">了解内核基础概念</span>
+                <span class="glass-tag px-2.5 py-1 rounded-md cursor-pointer">④ 专项方向</span>
+                <span class="glass-tag px-2.5 py-1 rounded-md cursor-pointer">**运维方向**：部署网站、容器 Docker、云服务器</span>
+                <span class="glass-tag px-2.5 py-1 rounded-md cursor-pointer">**安全方向**：Kali、权限提权、日志分析</span>
+                <span
+                    class="glass-tag px-2.5 py-1 rounded-md cursor-pointer">**桌面折腾**：ArchLinux，自定义桌面环境（KDE/GNOME）</span>
+            </div>
+        </div>
+
+        <!-- 居中时间线容器 -->
+        <div class="relative max-w-4xl mx-auto">
+            <div class="timeline-line"></div>
+
+            <!-- 时间线项1：右边卡片 -->
+            <div class="relative mb-12 md:grid md:grid-cols-2 md:gap-x-10">
+                <div class="hidden md:block"></div>
+                <div class="timeline-dot top-6 right-1/2 translate-x-1/2 md:translate-x-0 md:right-auto md:left-[-8px]">
+                </div>
+                <a href="./2、文章模板页面.html" class="block">
+                    <div class="glass rounded-xl overflow-hidden">
+                        <img class="w-full h-44 object-cover" src="../3、项目页面/1、图片/背景2.jpg" alt="cover">
+                        <div class="p-4">
+                            <div class="text-slate-400 text-xs">2026‑10‑14 14:28:20</div>
+                            <h3 class="text-lg font-bold mt-1">linux学习介绍</h3>
+                            <div class="flex flex-wrap gap-1.5 mt-3">
+                                <span class="bg-indigo-600/30 px-2 py-0.5 rounded text-xs">#基础入门：命令行与文件系统</span>
+                                <span class="bg-indigo-600/30 px-2 py-0.5 rounded text-xs">#中级：Shell 与系统运维</span>
+                                <span class="bg-indigo-600/30 px-2 py-0.5 rounded text-xs">#进阶</span>
+                                <span class="bg-indigo-600/30 px-2 py-0.5 rounded text-xs">#专项方向</span>
+                            </div>
+                            <div class="text-slate-400 text-xs mt-2">遍历加权搜索</div>
+                        </div>
+                    </div>
+                </a>
+            </div>
+
+
+            <!-- 时间线项2：左边卡片 -->
+            <div class="relative mb-12 md:grid md:grid-cols-2 md:gap-x-10">
+                <div class="timeline-dot top-6 left-1/2 -translate-x-1/2 md:left-auto md:right-[-8px]"></div>
+                <div class="glass rounded-xl overflow-hidden">
+                    <img class="w-full h-44 object-cover" src="https://picsum.photos/id/1035/600/260" alt="cover">
+                    <div class="p-4">
+                        <div class="text-slate-400 text-xs">2026‑05‑12 15:00:47</div>
+                        <h3 class="text-lg font-bold mt-1">Leetcode一百题——括号生成</h3>
+                        <div class="flex flex-wrap gap-1.5 mt-3">
+                            <span class="bg-indigo-600/30 px-2 py-0.5 rounded text-xs">#Leetcode</span>
+                            <span class="bg-indigo-600/30 px-2 py-0.5 rounded text-xs">#C++</span>
+                            <span class="bg-indigo-600/30 px-2 py-0.5 rounded text-xs">#题解</span>
+                            <span class="bg-indigo-600/30 px-2 py-0.5 rounded text-xs">#工作</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="hidden md:block"></div>
+            </div>
+
+            <!-- 时间线项3：右边卡片 -->
+            <div class="relative mb-12 md:grid md:grid-cols-2 md:gap-x-10">
+                <div class="hidden md:block"></div>
+                <div class="timeline-dot top-6 right-1/2 translate-x-1/2 md:translate-x-0 md:right-auto md:left-[-8px]">
+                </div>
+                <div class="glass rounded-xl overflow-hidden">
+                    <img class="w-full h-44 object-cover" src="https://picsum.photos/id/1042/600/260" alt="cover">
+                    <div class="p-4">
+                        <div class="text-slate-400 text-xs">2026‑05‑10 11:20:10</div>
+                        <h3 class="text-lg font-bold mt-1">Graph Neural Networks 学习笔记</h3>
+                        <div class="flex flex-wrap gap-1.5 mt-3">
+                            <span class="bg-indigo-600/30 px-2 py-0.5 rounded text-xs">#深度学习</span>
+                            <span class="bg-indigo-600/30 px-2 py-0.5 rounded text-xs">#科研</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+</body>
+
+</html>

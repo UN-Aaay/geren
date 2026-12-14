@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>云端乐律 · 音乐播放器</title>
+<link rel="stylesheet" href="font-awesome-4.7.0/css/font-awesome.min.css">
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+        font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+        background: url('../2、个人页面/背景2.jpeg') no-repeat center center fixed;
+        background-size: cover;
+        color: #e2e8f0;
+        min-height: 100vh;
+        padding-bottom: 90px;
+    }
+    /* 毛玻璃卡片 */
+    .glass {
+        background: rgba(15, 23, 42, 0.55);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border: 1px solid rgba(255,255,255,0.12);
+        border-radius: 16px;
+    }
+
+    /* 顶部导航 */
+    .navbar {
+        display: flex; justify-content: space-between; align-items: center;
+        padding: 14px 28px; margin: 16px;
+    }
+    .logo { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+    .logo img { width: 36px; height: 36px; border-radius: 50%; }
+    .logo .site { color: #fbbf24; }
+    .nav-links { display: flex; gap: 20px; list-style: none; flex-wrap: wrap; }
+    .nav-links a { color: #cbd5e1; text-decoration: none; font-size: 14px; }
+    .nav-links a:hover { color: #38bdf8; }
+
+    /* 标题区 */
+    .page-title { text-align: center; margin: 20px 0 30px; }
+    .page-title h1 { font-size: 30px; letter-spacing: 4px; }
+    .page-title p { color: #94a3b8; margin-top: 6px; font-size: 13px; letter-spacing: 2px; }
+
+    /* 主内容双栏 */
+    .main {
+        display: flex; gap: 22px; max-width: 1100px; margin: 0 auto; padding: 0 16px;
+        align-items: stretch;
+    }
+    .player-card {
+        flex: 1; padding: 30px; text-align: center;
+        display: flex; flex-direction: column; align-items: center;
+    }
+    .lyrics-card { flex: 1.4; padding: 26px; overflow-y: auto; max-height: 560px; }
+
+    /* 黑胶唱片 */
+    .vinyl {
+        width: 200px; height: 200px; border-radius: 50%;
+        background: radial-gradient(circle at center, #1e293b 30%, #000 32%);
+        display: flex; align-items: center; justify-content: center;
+        box-shadow: 0 10px 30px rgba(0,0,0,.5);
+        animation: spin 8s linear infinite; animation-play-state: paused;
+    }
+    .vinyl.playing { animation-play-state: running; }
+    .vinyl img { width: 110px; height: 110px; border-radius: 50%; object-fit: cover; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .song-title { font-size: 24px; margin-top: 22px; }
+    .song-artist { color: #94a3b8; margin-top: 6px; }
+    .song-album { color: #64748b; font-size: 12px; margin-top: 4px; }
+
+    /* 进度条 */
+    .progress-wrap { width: 100%; margin: 24px 0 8px; }
+    .progress-bar {
+        width: 100%; height: 6px; border-radius: 3px;
+        background: rgba(255,255,255,.15); cursor: pointer; position: relative;
+    }
+    .progress-fill {
+        height: 100%; border-radius: 3px; background: #38bdf8; width: 0%;
+    }
+    .time-row {
+        display: flex; justify-content: space-between;
+        font-size: 12px; color: #94a3b8; margin-top: 6px;
+    }
+
+    /* 控制按钮 */
+    .controls { display: flex; gap: 18px; align-items: center; margin-top: 18px; }
+    .controls button {
+        background: none; border: none; color: #e2e8f0; font-size: 18px; cursor: pointer;
+        transition: color .2s;
+    }
+    .controls button:hover { color: #38bdf8; }
+    .controls .play-btn {
+        width: 52px; height: 52px; border-radius: 50%;
+        background: #38bdf8; color: #0f172a; font-size: 20px;
+        display: flex; align-items: center; justify-content: center;
+    }
+
+    /* 歌词 */
+    .lyrics-head {
+        display: flex; justify-content: space-between; align-items: center;
+        margin-bottom: 18px;
+    }
+    .lyrics-head .toggle {
+        display: flex; align-items: center; gap: 8px; font-size: 13px; color: #94a3b8;
+        cursor: pointer;
+    }
+    .lyric-line {
+        color: #64748b; font-size: 15px; line-height: 2.2;
+        transition: color .3s, background .3s; padding: 2px 8px; border-radius: 6px;
+    }
+    .lyric-line.active {
+        color: #fff; background: rgba(56,189,248,.18); font-weight: 600;
+    }
+
+    /* 底部迷你播放器 */
+    .mini-player {
+        position: fixed; bottom: 0; left: 0; right: 0; height: 76px;
+        display: flex; align-items: center; padding: 0 28px; gap: 20px; z-index: 100;
+    }
+    .mini-left { display: flex; align-items: center; gap: 12px; width: 28%; }
+    .mini-left img { width: 44px; height: 44px; border-radius: 6px; }
+    .mini-center { display: flex; align-items: center; gap: 16px; width: 44%; justify-content: center; }
+    .mini-right { width: 28%; display: flex; align-items: center; }
+    .mini-right .progress-bar { flex: 1; }
+
+    /* ========== 新增：歌曲选择弹窗 ========== */
+    .mask{
+        position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:200;display:none;
+    }
+    .song-select-popup{
+        position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+        width:420px;max-height:600px;overflow-y:auto;
+        padding:20px;
+    }
+    .song-select-popup h3{margin-bottom:16px;}
+    .song-item{
+        display:flex;align-items:center;gap:12px;
+        padding:10px 8px;border-radius:8px;cursor:pointer;
+        transition:background 0.2s;
+        margin-bottom:6px;
+    }
+    .song-item:hover{background:rgba(255,255,255,0.1);}
+    .song-item.active{background:rgba(56,189,248,.25);}
+    .song-item img{width:48px;height:48px;border-radius:6px;object-fit:cover;}
+    .song-item-info .name{font-weight:500;}
+    .song-item-info .artist{font-size:12px;color:#94a3b8;margin-top:2px;}
+</style>
+</head>
+<body>
+
+    <!-- 遮罩+歌曲选择弹窗 -->
+    <div class="mask" id="mask">
+        <div class="song-select-popup glass">
+            <h3>🎵 歌曲列表</h3>
+            <div id="songListBox">
+                <!-- JS渲染歌曲选项 -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 顶部导航 -->
+    <header class="navbar glass">
+        <div class="logo">
+            <img src="../2、个人页面/头像.jpg" alt="头像">
+            <span>huhu</span><span class="site">⚡ 宝藏之地</span>
+        </div>
+        <ul class="nav-links">
+            <li><a href="../index.html">首页</a></li>
+            <li><a href="../2.1、个人页面/2、个人页面.html">博客</a></li>
+            <li><a href="../3.1、项目页面/3、项目页面.html">项目</a></li>
+            <li><a href="../6、照片墙/照片墙.html">图片墙</a></li>
+            <li><a href="./歌曲页面.html">音乐</a></li>
+            <li><a href="../8、说说页面/说说页面.html">说说</a></li>
+            <li><a href="../7、留言页面/留言页面.html">留言</a></li>
+            <li><a href="../9、关于我/关于我 页面.html">关于</a></li>
+
+        </ul>
+    </header>
+
+    <!-- 标题 -->
+    <div class="page-title">
+        <h1>云端乐律</h1>
+        <p>Cloud Music · 音乐播放器</p>
+    </div>
+
+    <!-- 主内容 -->
+    <main class="main">
+        <!-- 左侧播放器 -->
+        <section class="player-card glass">
+            <div class="vinyl" id="vinyl">
+                <img src="https://picsum.photos/id/1039/300/300" alt="专辑封面" id="cover">
+            </div>
+            <div class="song-title">琵琶行</div>
+            <div class="song-artist">奇然 / 沈谧仁</div>
+            <div class="song-album">专辑：经典古风诗词</div>
+
+            <div class="progress-wrap">
+                <div class="progress-bar" id="progressBar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <div class="time-row">
+                    <span id="curTime">00:00</span>
+                    <span id="durTime">00:00</span>
+                </div>
+            </div>
+
+            <div class="controls">
+                <button title="随机"><i class="fa fa-shuffle"></i></button>
+                <button id="prevBtn" title="上一首"><i class="fa fa-backward"></i></button>
+                <button class="play-btn" id="playBtn" title="播放/暂停"><i class="fa fa-play"></i></button>
+                <button id="nextBtn" title="下一首"><i class="fa fa-forward"></i></button>
+                <button title="循环"><i class="fa fa-repeat"></i></button>
+                <!-- 新增：打开歌曲列表按钮 -->
+                <button id="openListBtn" title="歌曲列表"><i class="fa fa-list"></i></button>
+            </div>
+        </section>
+
+        <!-- 右侧歌词 -->
+        <section class="lyrics-card glass">
+            <div class="lyrics-head">
+                <h3>歌词</h3>
+                <div class="toggle" id="autoScrollToggle">
+                    <span>自动滚动</span>
+                    <i id="scrollIcon" class="fa fa-toggle-on" style="color:#38bdf8"></i>
+                </div>
+            </div>
+            <div id="lyricsBox">
+                <!-- 歌词由 JS 生成 -->
+            </div>
+        </section>
+    </main>
+
+    <!-- 底部迷你播放器 -->
+    <footer class="mini-player glass">
+        <div class="mini-left">
+            <img src="https://picsum.photos/id/1039/120/120" alt="封面">
+            <div>
+                <div style="font-weight:600">琵琶行</div>
+                <div style="font-size:12px;color:#94a3b8">奇然 / 沈谧仁</div>
+            </div>
+        </div>
+        <div class="mini-center">
+            <button id="mPrev" style="background:none;border:none;color:#e2e8f0;cursor:pointer"><i class="fa fa-backward"></i></button>
+            <button id="mPlay" style="background:#38bdf8;border:none;color:#0f172a;width:40px;height:40px;border-radius:50%;cursor:pointer"><i class="fa fa-play"></i></button>
+            <button id="mNext" style="background:none;border:none;color:#e2e8f0;cursor:pointer"><i class="fa fa-forward"></i></button>
+        </div>
+        <div class="mini-right">
+            <div class="progress-bar" id="mProgressBar">
+                <div class="progress-fill" id="mProgressFill"></div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 音频 + 逻辑 -->
+    <audio id="audio">
+    <script>
+// ========== 歌曲库：在这里添加更多歌曲 ==========
+const songList = [
+    {
+        title: "Sinos De Natal",//音乐名称
+        artist: "nguyễn văn mạnh",//歌手
+        album: "欢快",//风格
+        cover: "../2、个人页面 音乐/音乐1.jpeg",
+        src: "../2、个人页面 音乐/DJok绷-Sinos De Natal (圣诞快乐) (Funk).mp3",
+        lyrics: [
+            {t:0,   text:"Luzes na rua o frio chegou"},
+            {t:8,   text:"Tua mão na minha o tempo parou"},
+            {t:16,  text:"Risos e neve no coração"},
+            {t:24,  text:"Natal é som e emoção"},
+            {t:32,  text:"Risos e neve no coração"},
+            {t:40,  text:"Natal é som e emoção"},
+            {t:48,  text:"Ouça os sinos tocar"},
+            {t:56,  text:"Teu olhar faz brilhar"},
+            {t:64,  text:"Sinos no céu, som do amor"},
+            {t:72,  text:"Jingle bell, jingle cor, vem pra cor"},
+            {t:80,  text:"Noite de paz, teu valor"},
+            {t:88,  text:"Natal chegou com sabor"},
+            {t:96,  text:"Risos e neve no coração"},
+            {t:104, text:"Natal é som e emoção"},
+            {t:112, text:"Luzes na rua o frio chegou"},
+            {t:120, text:"Tua mão na minha o tempo parou"},
+            {t:128, text:"Risos e neve no coração"},
+            {t:136, text:"Natal é som e emoção"},
+            {t:144, text:"Risos e neve no coração"},
+            {t:144, text:"Natal é som e emoção"},
+            {t:144, text:"Ouça os sinos tocar"},
+            {t:144, text:"Teu olhar faz brilhar"},
+        ]
+    },
+    {
+        title: "示例歌曲2",
+        artist: "测试歌手",
+        album: "测试专辑",
+        cover: "https://picsum.photos/id/1041/300/300",
+        src: "../2、个人页面 音乐/第二首.mp3",
+        lyrics: [
+            {t:0, text:"第一句歌词示例"},
+            {t:5, text:"第二句歌词示例"},
+            {t:10,text:"第三句歌词示例"}
+        ]
+    }
+];
+
+let currentIndex = 0;
+// 自动滚动开关，默认开启
+let autoScrollSwitch = true;
+
+const audio = document.getElementById('audio');
+const playBtn = document.getElementById('playBtn');
+const mPlay = document.getElementById('mPlay');
+const vinyl = document.getElementById('vinyl');
+const progressFill = document.getElementById('progressFill');
+const mProgressFill = document.getElementById('mProgressFill');
+const progressBar = document.getElementById('progressBar');
+const mProgressBar = document.getElementById('mProgressBar');
+const curTime = document.getElementById('curTime');
+const durTime = document.getElementById('durTime');
+const lyricsBox = document.getElementById('lyricsBox');
+const autoScrollToggle = document.getElementById('autoScrollToggle');
+const scrollIcon = document.getElementById('scrollIcon');
+
+//弹窗DOM
+const mask = document.getElementById('mask');
+const openListBtn = document.getElementById('openListBtn');
+const songListBox = document.getElementById('songListBox');
+
+//切换自动滚动开关
+autoScrollToggle.onclick = function(){
+    autoScrollSwitch = !autoScrollSwitch;
+    if(autoScrollSwitch){
+        scrollIcon.className = "fa fa-toggle-on";
+        scrollIcon.style.color="#38bdf8";
+    }else{
+        scrollIcon.className = "fa fa-toggle-off";
+        scrollIcon.style.color="#64748b";
+    }
+};
+
+function fmt(s){
+    if(isNaN(s))return "00:00";
+    const m=Math.floor(s/60);
+    const sec=Math.floor(s%60);
+    return String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0');
+}
+
+//渲染弹窗歌曲列表
+function renderSongSelect(){
+    songListBox.innerHTML = '';
+    songList.forEach((song,i)=>{
+        const div = document.createElement('div');
+        div.className = 'song-item' + (i===currentIndex ? ' active':'');
+        div.innerHTML = `
+            <img src="${song.cover}" alt="">
+            <div class="song-item-info">
+                <div class="name">${song.title}</div>
+                <div class="artist">${song.artist}</div>
+            </div>
+        `;
+        div.onclick = ()=>{
+            loadSong(i);
+            audio.play();
+            mask.style.display = 'none';
+        };
+        songListBox.appendChild(div);
+    })
+}
+
+//打开关闭弹窗
+openListBtn.onclick = ()=>{
+    renderSongSelect();
+    mask.style.display = 'block';
+}
+mask.onclick = (e)=>{
+    if(e.target === mask) mask.style.display='none';
+}
+
+function loadSong(index){
+    if(index < 0) index = songList.length -1;
+    if(index >= songList.length) index = 0;
+    currentIndex = index;
+    const song = songList[currentIndex];
+
+    audio.src = song.src;
+
+    document.querySelector('.song-title').innerText = song.title;
+    document.querySelector('.song-artist').innerText = song.artist;
+    document.querySelector('.song-album').innerText = "专辑：" + song.album;
+    document.querySelector('#cover').src = song.cover;
+
+    document.querySelector('.mini-left img').src = song.cover;
+    document.querySelector('.mini-left > div > div:first-child').innerText = song.title;
+    document.querySelector('.mini-left > div > div:last-child').innerText = song.artist;
+
+    lyricsBox.innerHTML = '';
+    song.lyrics.forEach((l,i)=>{
+        const p = document.createElement('div');
+        p.className = 'lyric-line';
+        p.id = 'lyric-'+i;
+        p.textContent = l.text;
+        lyricsBox.appendChild(p);
+    });
+
+    progressFill.style.width = '0%';
+    mProgressFill.style.width = '0%';
+    curTime.textContent = "00:00";
+    durTime.textContent = "00:00";
+    renderSongSelect();
+}
+
+function togglePlay(){
+    if(audio.paused){
+        audio.play();
+    } else {
+        audio.pause();
+    }
+}
+
+function prevSong(){
+    loadSong(currentIndex - 1);
+    audio.play();
+}
+function nextSong(){
+    loadSong(currentIndex + 1);
+    audio.play();
+}
+
+playBtn.onclick = togglePlay;
+mPlay.onclick = togglePlay;
+document.getElementById('prevBtn').onclick = prevSong;
+document.getElementById('nextBtn').onclick = nextSong;
+document.getElementById('mPrev').onclick = prevSong;
+document.getElementById('mNext').onclick = nextSong;
+
+
+audio.onplay = () => {
+    vinyl.classList.add('playing');
+    playBtn.innerHTML = '<i class="fa fa-pause"></i>';
+    mPlay.innerHTML = '<i class="fa fa-pause"></i>';
+};
+audio.onpause = () => {
+    vinyl.classList.remove('playing');
+    playBtn.innerHTML = '<i class="fa fa-play"></i>';
+    mPlay.innerHTML = '<i class="fa fa-play"></i>';
+};
+
+audio.ondurationchange = () => {
+    durTime.textContent = fmt(audio.duration);
+};
+
+audio.ontimeupdate = () => {
+    const song = songList[currentIndex];
+    const p = audio.duration ? (audio.currentTime/audio.duration)*100 : 0;
+    progressFill.style.width = p + '%';
+    mProgressFill.style.width = p + '%';
+    curTime.textContent = fmt(audio.currentTime);
+
+    let idx = 0;
+    for(let i=0; i<song.lyrics.length; i++){
+        if(audio.currentTime >= song.lyrics[i].t){
+            idx = i;
+        }
+    }
+    song.lyrics.forEach((l,i)=>{
+        const el = document.getElementById('lyric-'+i);
+        if(el) el.classList.toggle('active', i===idx);
+    });
+    const active = document.getElementById('lyric-'+idx);
+    // 只有开关打开，才执行自动滚动
+    if(active && autoScrollSwitch){
+        active.scrollIntoView({block:'center', behavior:'smooth'});
+    }
+};
+
+function seek(e, bar){
+    const rect = bar.getBoundingClientRect();
+    const ratio = (e.clientX - rect.left) / rect.width;
+    if(audio.duration) audio.currentTime = ratio * audio.duration;
+}
+progressBar.onclick = (e)=>seek(e, progressBar);
+mProgressBar.onclick = (e)=>seek(e, mProgressBar);
+
+audio.onended = ()=>{
+    nextSong();
+};
+
+loadSong(0);
+    </script>
+</body>
+</html>

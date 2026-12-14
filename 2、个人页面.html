@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>狐狐の宝藏之地</title>
+
+    <link rel="stylesheet" href="font-awesome-4.7.0/css/font-awesome.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    animation: {
+                        'spin-slow': 'spin 8s linear infinite',
+                    },
+                }
+            }
+        }
+    </script>
+
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .glass {
+                background: rgba(255, 255, 255, 0.12);
+                backdrop-filter: blur(12px);
+                -webkit-backdrop-filter: blur(12px);
+                border: 1px solid rgba(255, 255, 255, 0.15);
+            }
+
+            .glass-dark {
+                background: rgba(0, 0, 0, 0.35);
+                backdrop-filter: blur(12px);
+                -webkit-backdrop-filter: blur(12px);
+                border: 1px solid rgba(255, 255, 255, 0.08);
+            }
+
+            .cd-shadow {
+                box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+            }
+
+            .feature-card {
+                min-height: 240px;
+                border-radius: 20px;
+                overflow: hidden;
+                position: relative;
+                cursor: pointer;
+                transition: transform 0.3s ease, box-shadow 0.3s ease;
+                border: 1px solid rgba(255, 255, 255, 0.12);
+            }
+
+            .feature-card:hover {
+                transform: translateY(-6px) scale(1.01);
+                box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+            }
+
+            .feature-card .cover-mask {
+                position: absolute;
+                inset: 0;
+                background: linear-gradient(160deg, rgba(0, 0, 0, 0.18) 0%, rgba(0, 0, 0, 0.65) 100%);
+                z-index: 1;
+            }
+
+            .feature-card .card-body {
+                position: relative;
+                z-index: 2;
+                height: 100%;
+                display: flex;
+                flex-direction: column;
+                justify-content: space-between;
+                padding: 20px;
+            }
+
+            .side-card {
+                min-height: 116px;
+                border-radius: 20px;
+                border: 1px solid rgba(255, 255, 255, 0.12);
+            }
+
+            .music-tag {
+                background: rgba(20, 20, 50, 0.55);
+                backdrop-filter: blur(8px);
+                border-radius: 9999px;
+                border: 1px solid rgba(255, 255, 255, 0.12);
+            }
+        }
+    </style>
+
+    <style>
+        .player-card {
+            background: rgba(255, 255, 255, 0.94);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+        }
+
+        .vinyl {
+            background:
+                radial-gradient(circle at center, #1a1a1a 0 18%, #111 18% 100%),
+                repeating-radial-gradient(circle at center, #222 0 2px, #0d0d0d 2px 4px);
+        }
+
+        /* 音乐卡片独立背景 */
+        #musicFeatureCard {
+            background-image:
+                linear-gradient(160deg, rgba(20, 10, 40, 0.2) 0%, rgba(60, 20, 90, 0.75) 100%),
+                url('../2、个人页面/音乐背景.png');
+            background-size: cover;
+            background-position: center;
+        }
+
+        /* 照片墙卡片独立背景 */
+        #photoWallCard {
+            background-image:
+                linear-gradient(160deg, rgba(10, 30, 60, 0.2) 0%, rgba(14, 80, 130, 0.75) 100%),
+                url('../2、个人页面/页面图片.jpg');
+            background-size: cover;
+            background-position: center;
+        }
+
+        /* 书架卡片独立背景 */
+        #bookshelfCard {
+            background-image:
+                linear-gradient(160deg, rgba(40, 20, 10, 0.2) 0%, rgba(120, 60, 10, 0.78) 100%),
+                url('../2、个人页面/书架背景.png');
+            background-size: cover;
+            background-position: center;
+        }
+
+        /* 小说卡片独立背景 */
+        #novelCard {
+            background-image:
+                linear-gradient(160deg, rgba(30, 10, 50, 0.2) 0%, rgba(80, 20, 120, 0.78) 100%),
+                url('../2、个人页面/小说背景.jpg');
+            background-size: cover;
+            background-position: center;
+        }
+
+        /* 无图兜底渐变 */
+        #musicFeatureCard.no-image {
+            background: linear-gradient(135deg, #ff9a9e 0%, #fad0c4 45%, #a18cd1 100%);
+        }
+
+        #photoWallCard.no-image {
+            background: linear-gradient(135deg, #a1c4fd 0%, #c2e9fb 45%, #84fab0 100%);
+        }
+
+        #bookshelfCard.no-image {
+            background: linear-gradient(135deg, #ffd89b 0%, #f6a88e 45%, #d4766c 100%);
+        }
+
+        #novelCard.no-image {
+            background: linear-gradient(135deg, #c2e0ff 0%, #b088f9 45%, #fa709a 100%);
+        }
+
+        @media (max-width:767px) {
+            #cdDiscWrap {
+                position: static !important;
+                transform: none !important;
+                margin: 0 auto 16px;
+            }
+
+            .player-card {
+                padding-left: 20px !important;
+                padding-top: 120px !important;
+            }
+        }
+    </style>
+</head>
+
+<body class="min-h-screen w-full bg-cover bg-center bg-no-repeat text-white transition duration-700"
+      style="background-image: url('../2、个人页面/背景.jpg');"
+      id="bodyWrap">
+
+    <div class="w-full min-h-screen bg-black/25 p-4 md:p-6 flex flex-col gap-6">
+
+        <!-- 顶部导航 -->
+        <nav class="glass rounded-2xl p-3 flex flex-wrap justify-between items-center max-w-6xl mx-auto w-full">
+            <span class="flex items-center gap-2">
+                <span class="font-bold text-lg">huhuの宝藏之地</span>
+            </span>
+
+            <div class="flex flex-wrap gap-2 md:gap-4 text-sm">
+                <a href="../index.html" class="hover:text-pink-300">首页</a>
+                <a href="../3.1、项目页面/3、项目页面.html" class="hover:text-pink-300">项目</a>
+                <a href="../6、照片墙/照片墙.html" class="hover:text-pink-300">图片墙</a>
+                <a href="../4、歌曲页面/歌曲页面.html" class="hover:text-pink-300">音乐</a>
+                <a href="../8、说说页面/说说页面.html" class="hover:text-pink-300">说说</a>
+                <a href="../7、留言页面/留言页面.html" class="hover:text-pink-300">留言</a>
+                <a href="../9、关于我/关于我 页面.html" class="hover:text-pink-300">关于</a>
+            </div>
+        </nav>
+
+        <!-- 顶部搜索栏 -->
+        <div class="flex justify-center w-full max-w-6xl mx-auto">
+            <input type="text"
+                   placeholder="搜寻标题、描述或标签..."
+                   class="w-full max-w-xl rounded-full p-3 px-5 glass outline-none placeholder:text-gray-200" />
+        </div>
+
+        <!-- 首行：左侧简介卡 + 右侧音乐播放器 -->
+        <div class="flex flex-col lg:flex-row gap-6 max-w-6xl mx-auto w-full items-start">
+
+            <!-- 左侧简介卡 -->
+            <div class="glass rounded-2xl p-5 lg:w-1/3 w-full">
+                <div class="flex items-center gap-4">
+                    <img src="../2、个人页面/头像.jpg"
+                         alt="huhu 头像"
+                         class="w-16 h-16 md:w-20 md:h-20 rounded-2xl object-cover border border-white/25 shadow-lg flex-none bg-white/10">
+
+                    <div>
+                        <h2 class="text-xl font-bold">huhu</h2>
+                        <p class="text-xs opacity-80">在代码、建模与信息安全之间穿梭，热爱3D模型与独立创作。</p>
+                    </div>
+                </div>
+
+                <div class="flex gap-6 mt-4 text-sm">
+                    <span>59 <small class="opacity-70">文章</small></span>
+                    <span>16 <small class="opacity-70">杂谈</small></span>
+                    <span>8 <small class="opacity-70">照片</small></span>
+                </div>
+
+                <div class="flex gap-3 mt-4">
+                    <button class="w-9 h-9 glass rounded-full flex items-center justify-center">
+                        <i class="fa fa-github"></i>
+                    </button>
+                    <button class="w-9 h-9 glass rounded-full flex items-center justify-center">
+                        <i class="fa fa-envelope"></i>
+                    </button>
+                    <button class="w-9 h-9 glass rounded-full flex items-center justify-center">
+                        <i class="fa fa-twitter"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 右侧：CD音乐播放器 -->
+            <div class="lg:w-2/3 w-full">
+                <audio id="cdAudio" preload="metadata"></audio>
+
+                <!-- 音乐弹窗 -->
+                <div id="musicModal" class="fixed inset-0 z-[9999] hidden items-center justify-center p-4">
+                    <div id="musicModalMask" class="absolute inset-0 bg-black/50 backdrop-blur-sm"></div>
+
+                    <div class="glass-dark relative w-full max-w-lg max-h-[75vh] rounded-2xl overflow-hidden z-10 cd-shadow">
+                        <div class="flex justify-between items-center p-4 border-b border-white/10">
+                            <h3 class="text-lg font-bold flex items-center gap-2">
+                                <i class="fa fa-music"></i>播放列表
+                            </h3>
+
+                            <button id="closeMusicModal"
+                                    class="text-xl opacity-70 hover:opacity-100 hover:text-pink-300 transition">
+                                <i class="fa fa-times"></i>
+                            </button>
+                        </div>
+
+                        <div id="musicListWrap" class="overflow-y-auto max-h-[55vh] p-2"></div>
+                    </div>
+                </div>
+
+                <div class="relative w-full">
+                    <!-- CD圆盘 -->
+                    <div id="cdDiscWrap" class="absolute -left-6 md:-left-10 top-1/2 -translate-y-1/2 z-10">
+                        <div id="cdDisc" class="relative w-28 h-28 md:w-36 md:h-36 rounded-full cd-shadow vinyl">
+                            <img id="cdCoverImg"
+                                 src="../2、个人页面/背景2.jpeg"
+                                 class="absolute inset-0 w-full h-full object-cover rounded-full"
+                                 alt="cd cover">
+
+                            <div class="absolute w-8 h-8 md:w-10 md:h-10 bg-white rounded-full top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 shadow"></div>
+                        </div>
+                    </div>
+
+                    <!-- 播放器卡片 -->
+                    <div class="player-card rounded-2xl pl-28 md:pl-36 pr-6 pt-6 pb-6 text-gray-800">
+                        <h2 id="songTitle"
+                            class="text-xl md:text-2xl font-serif tracking-wide text-center text-gray-900">
+                            饭角（小女友）（写给）
+                        </h2>
+
+                        <div class="flex flex-col items-center mt-1">
+                            <p id="songArtist" class="text-sm text-gray-500">钢琴</p>
+                            <span class="block w-8 h-0.5 bg-red-500 mt-1 rounded"></span>
+                        </div>
+
+                        <div class="w-full h-1 bg-gray-300 rounded-full mt-5 overflow-hidden cursor-pointer"
+                             id="cdProgressBar">
+                            <div id="cdProgressFill" class="h-full bg-red-500 w-0 rounded-full"></div>
+                        </div>
+
+                        <div class="flex justify-center gap-4 md:gap-6 items-center mt-5 text-gray-600">
+                            <button id="cdPrevBtn" class="text-xl md:text-2xl opacity-70 hover:opacity-100 hover:text-red-500 transition">
+                                <i class="fa fa-step-backward"></i>
+                            </button>
+
+                            <button id="cdPlayBtn" class="text-3xl md:text-4xl opacity-80 hover:opacity-100 hover:text-red-500 transition">
+                                <i class="fa fa-play"></i>
+                            </button>
+
+                            <button id="cdNextBtn" class="text-xl md:text-2xl opacity-70 hover:opacity-100 hover:text-red-500 transition">
+                                <i class="fa fa-step-forward"></i>
+                            </button>
+
+                            <button id="cdListBtn" title="打开歌单"
+                                    class="text-xl md:text-2xl opacity-70 hover:opacity-100 hover:text-red-500 transition">
+                                <i class="fa fa-list"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 中部功能卡片区：音乐 + 照片墙 -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 max-w-6xl mx-auto w-full">
+
+            <!-- 音乐卡片 -->
+            <div id="musicFeatureCard" class="feature-card">
+                <div class="cover-mask"></div>
+                <div class="card-body">
+                    <div class="flex items-center justify-between">
+                        <span class="music-tag px-3 py-1 text-xs text-pink-100 flex items-center gap-2">
+                            <i class="fa fa-music"></i> 音乐欣赏
+                        </span>
+                        <i class="fa fa-play-circle text-2xl text-white/80"></i>
+                    </div>
+
+                    <div>
+                        <p class="text-sm font-bold text-pink-100 tracking-wide">🎵 孤独 · 音乐空间</p>
+                        <h3 class="text-xl md:text-2xl font-serif font-medium mt-2 text-white drop-shadow-md">
+                            饭角（小女友）（写给）
+                        </h3>
+                        <p class="text-xs opacity-85 mt-1 text-white/90">作词：狐狐 · 在旋律中穿梭</p>
+
+                        <div class="flex items-end gap-1 mt-4 h-5">
+                            <span class="w-1 bg-pink-300 rounded" style="height:30%"></span>
+                            <span class="w-1 bg-purple-300 rounded" style="height:60%"></span>
+                            <span class="w-1 bg-cyan-300 rounded" style="height:40%"></span>
+                            <span class="w-1 bg-pink-300 rounded" style="height:80%"></span>
+                            <span class="w-1 bg-purple-300 rounded" style="height:50%"></span>
+                        </div>
+
+                        <div class="flex justify-end items-center gap-2 mt-4 text-white/90 text-sm">
+                            <span>进入音乐欣赏 →</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 照片墙卡片 -->
+            <div id="photoWallCard" class="feature-card">
+                <div class="cover-mask"></div>
+                <div class="card-body">
+                    <div class="flex items-center justify-between">
+                        <span class="music-tag px-3 py-1 text-xs text-sky-100 flex items-center gap-2">
+                            <i class="fa fa-image"></i> 照片墙
+                        </span>
+                        <i class="fa fa-images text-2xl text-white/80"></i>
+                    </div>
+
+                    <div>
+                        <p class="text-sm font-bold text-sky-100 tracking-wide">📸 光影 · 照片集</p>
+                        <h3 class="text-xl md:text-2xl font-serif font-medium mt-2 text-white drop-shadow-md">
+                            记录每一个美好瞬间
+                        </h3>
+                        <p class="text-xs opacity-85 mt-1 text-white/90">狐狐 · 在画面中定格</p>
+
+                        <div class="flex justify-end items-center gap-2 mt-6 text-white/90 text-sm">
+                            <span>进入照片墙 →</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 底部区域：左书架+小说，右座右铭+主题切换 -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 max-w-6xl mx-auto w-full">
+
+            <!-- 左侧：书架 + 小说 -->
+            <div class="lg:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-5">
+
+                <!-- 书架卡片 -->
+                <div id="bookshelfCard" class="feature-card">
+                    <div class="cover-mask"></div>
+                    <div class="card-body">
+                        <div class="flex items-center justify-between">
+                            <span class="music-tag px-3 py-1 text-xs text-orange-100 flex items-center gap-2">
+                                <i class="fa fa-book"></i> 书架
+                            </span>
+                            <i class="fa fa-bookmark text-2xl text-white/80"></i>
+                        </div>
+
+                        <div>
+                            <p class="text-sm font-bold text-orange-100 tracking-wide">📚 藏书 · 阅读空间</p>
+                            <h3 class="text-xl md:text-2xl font-serif font-medium mt-2 text-white drop-shadow-md">
+                                书架
+                            </h3>
+                            <p class="text-xs opacity-85 mt-1 text-white/90">狐狐 · 在文字里漫游</p>
+
+                            <div class="flex justify-end items-center gap-2 mt-6 text-white/90 text-sm">
+                                <span>进入书架 →</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 小说卡片 -->
+                <div id="novelCard" class="feature-card">
+                    <div class="cover-mask"></div>
+                    <div class="card-body">
+                        <div class="flex items-center justify-between">
+                            <span class="music-tag px-3 py-1 text-xs text-violet-100 flex items-center gap-2">
+                                <i class="fa fa-pencil"></i> 小说
+                            </span>
+                            <i class="fa fa-file-text text-2xl text-white/80"></i>
+                        </div>
+
+                        <div>
+                            <p class="text-sm font-bold text-violet-100 tracking-wide">✍️ 创作 · 小说文集</p>
+                            <h3 class="text-xl md:text-2xl font-serif font-medium mt-2 text-white drop-shadow-md">
+                                小说
+                            </h3>
+                            <p class="text-xs opacity-85 mt-1 text-white/90">狐狐 · 编织故事</p>
+
+                            <div class="flex justify-end items-center gap-2 mt-6 text-white/90 text-sm">
+                                <span>进入小说 →</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 右侧：座右铭 + 主题切换 -->
+            <div class="grid grid-rows-2 gap-5">
+                <div class="side-card glass p-5">
+                    <h3 class="font-bold text-base">未雨绸缪，才能临危不乱</h3>
+                    <p class="text-xs opacity-75 mt-2">调整好心态，总会找到方向</p>
+                </div>
+
+                <div class="side-card glass p-5 flex items-center justify-center flex-col cursor-pointer"
+                     id="themeBtn">
+                    <div class="w-11 h-11 rounded-full bg-gradient-to-br from-pink-400 to-cyan-300 mb-2"></div>
+                    <span class="text-sm">日间模式</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 页脚运行信息 -->
+        <div class="glass-dark rounded-2xl p-4 max-w-6xl mx-auto w-full flex flex-wrap justify-between items-center gap-3 text-sm">
+            <span id="runTimer">🕒 00:00:00</span>
+            <span>系统已稳定运行：<span id="runDays">0</span>天 | Next.js15 | React19 | Tailwind 4</span>
+            <span>萌ICP备 20260240号</span>
+        </div>
+    </div>
+
+    <script>
+        /* ===============================
+           1) DOM 引用
+           =============================== */
+        const bodyWrap = document.getElementById("bodyWrap");
+        const themeBtn = document.getElementById("themeBtn");
+        const cdAudio = document.getElementById('cdAudio');
+        const cdPlayBtn = document.getElementById('cdPlayBtn');
+        const cdPrevBtn = document.getElementById('cdPrevBtn');
+        const cdNextBtn = document.getElementById('cdNextBtn');
+        const cdProgressFill = document.getElementById('cdProgressFill');
+        const cdProgressBar = document.getElementById('cdProgressBar');
+        const cdDisc = document.getElementById('cdDisc');
+        const songTitle = document.getElementById('songTitle');
+        const songArtist = document.getElementById('songArtist');
+        const cdCoverImg = document.getElementById('cdCoverImg');
+        const musicModal = document.getElementById("musicModal");
+        const musicModalMask = document.getElementById("musicModalMask");
+        const closeMusicModal = document.getElementById("closeMusicModal");
+        const cdListBtn = document.getElementById("cdListBtn");
+        const musicListWrap = document.getElementById("musicListWrap");
+        const musicCard = document.getElementById('musicFeatureCard');
+        const photoCard = document.getElementById('photoWallCard');
+        const bookshelfCard = document.getElementById('bookshelfCard');
+        const novelCard = document.getElementById('novelCard');
+
+        /* ===============================
+           2) 数据
+           =============================== */
+        const songList = [
+            {
+                title: "饭角（小女友）（写给）",
+                artist: "L句号，亦之子F",
+                audioSrc: "../2、个人页面 音乐/饭角（小女友）（写给）.mp3",
+                coverImg: "../2、个人页面 音乐/小女友.jpg"
+            },
+            {
+                title: "DJok绷-Sinos De Natal (圣诞快乐) (Funk)",
+                artist: "演奏者",
+                audioSrc: "../2、个人页面 音乐/DJok绷-Sinos De Natal (圣诞快乐) (Funk).mp3",
+                coverImg: "../2、个人页面 音乐/音乐1.jpeg"
+            },
+            {
+                title: "《小女友》甜蜜",
+                artist: "L句号，亦之子F",
+                audioSrc: "../2、个人页面 音乐/《小女友》甜蜜.mp3",
+                coverImg: "../2、个人页面 音乐/小女友.jpg"
+            },
+            {
+                title: "《小女友》片尾曲《小手拉大手》",
+                artist: "L句号，亦之子F",
+                audioSrc: "../2、个人页面 音乐/《小女友》片尾曲《小手拉大手》.mp3",
+                coverImg: "../2、个人页面 音乐/小女友.jpg"
+            },
+        ];
+
+        let currentSongIndex = 0;
+        let wantPlaying = false;
+
+        /* ===============================
+           3) 核心函数
+           =============================== */
+        function setPlayingUI(playing) {
+            cdDisc.classList.toggle('animate-spin-slow', playing);
+            cdPlayBtn.innerHTML = playing
+                ? `<i class="fa fa-pause"></i>`
+                : `<i class="fa fa-play"></i>`;
+        }
+
+        function loadSong(idx, autoPlay = false) {
+            const song = songList[idx];
+            if (!song) return;
+
+            cdAudio.src = song.audioSrc;
+            songTitle.innerText = song.title;
+            songArtist.innerText = song.artist;
+            cdCoverImg.src = song.coverImg;
+            cdProgressFill.style.width = "0%";
+            cdDisc.classList.remove('animate-spin-slow');
+            setPlayingUI(false);
+
+            if (autoPlay) {
+                wantPlaying = true;
+                cdAudio.play().catch(err => {
+                    console.warn('播放失败：', err);
+                    setPlayingUI(false);
+                    wantPlaying = false;
+                });
+            }
+        }
+
+        function renderMusicList() {
+            if (!musicListWrap) return;
+
+            musicListWrap.innerHTML = "";
+            songList.forEach((song, idx) => {
+                const isActive = idx === currentSongIndex;
+                const item = document.createElement("div");
+
+                item.className = `p-3 rounded-lg mb-1 cursor-pointer transition ${isActive ? 'bg-white/20 text-pink-300' : 'hover:bg-white/10 text-white'}`;
+                item.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <div class="flex-1 truncate">
+                            <div class="truncate font-medium">${song.title}</div>
+                            <div class="text-xs opacity-60">${song.artist}</div>
+                        </div>
+                        ${isActive ? '<i class="fa fa-volume-up text-pink-300"></i>' : ''}
+                    </div>
+                `;
+
+                item.onclick = () => {
+                    currentSongIndex = idx;
+                    loadSong(currentSongIndex, true);
+                    renderMusicList();
+                };
+
+                musicListWrap.appendChild(item);
+            })
+        }
+
+        function changeSong(idx) {
+            currentSongIndex = (idx + songList.length) % songList.length;
+            loadSong(currentSongIndex, true);
+
+            if (musicModal && !musicModal.classList.contains('hidden')) {
+                renderMusicList();
+            }
+        }
+
+        function openMusicModal() {
+            renderMusicList();
+            musicModal.classList.remove("hidden");
+            musicModal.classList.add("flex");
+        }
+
+        function closeMusicModalFunc() {
+            musicModal.classList.add("hidden");
+            musicModal.classList.remove("flex");
+        }
+
+        /* ===============================
+           4) 事件绑定
+           =============================== */
+
+        // 运行计时器
+        const startTime = new Date("2026-01-01");
+
+        function updateTimer() {
+            const now = new Date();
+            const totalSec = Math.floor((now.getTime() - startTime.getTime()) / 1000);
+            const days = Math.floor(totalSec / 86400);
+            const h = String(Math.floor((totalSec % 86400) / 3600)).padStart(2, '0');
+            const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0');
+            const s = String(totalSec % 60).padStart(2, '0');
+
+            document.getElementById("runTimer").innerText = `🕒 ${h}:${m}:${s}`;
+            document.getElementById("runDays").innerText = days;
+        }
+
+        updateTimer();
+        setInterval(updateTimer, 1000);
+
+        // 主题切换
+        let dark = true;
+
+        themeBtn.onclick = () => {
+            dark = !dark;
+
+            if (dark) {
+                bodyWrap.style.backgroundImage = "url('../2、个人页面/背景.jpg')";
+                themeBtn.querySelector("span").innerText = "日间模式";
+            } else {
+                bodyWrap.style.backgroundImage = "url('../2、个人页面/夜间图片.jpg')";
+                themeBtn.querySelector("span").innerText = "夜间模式";
+            }
+        };
+
+        // 播放/暂停
+        cdPlayBtn.onclick = () => {
+            if (cdAudio.paused) {
+                wantPlaying = true;
+                cdAudio.play().catch(err => {
+                    console.warn('播放失败：', err);
+                    setPlayingUI(false);
+                    wantPlaying = false;
+                });
+            } else {
+                wantPlaying = false;
+                cdAudio.pause();
+            }
+        };
+
+        cdAudio.onplay = () => setPlayingUI(true);
+        cdAudio.onpause = () => setPlayingUI(false);
+
+        cdAudio.onended = () => {
+            changeSong(currentSongIndex + 1);
+        };
+
+        cdAudio.ontimeupdate = () => {
+            if (cdAudio.duration && isFinite(cdAudio.duration)) {
+                const pct = Math.min(100, (cdAudio.currentTime / cdAudio.duration) * 100);
+                cdProgressFill.style.width = pct + '%';
+            }
+        };
+
+        cdProgressBar.onclick = (e) => {
+            if (!cdAudio.duration || !isFinite(cdAudio.duration)) return;
+
+            const rect = cdProgressBar.getBoundingClientRect();
+            const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+            cdAudio.currentTime = ratio * cdAudio.duration;
+        };
+
+        // 上一首 / 下一首 / 歌单
+        cdPrevBtn.onclick = () => changeSong(currentSongIndex - 1);
+        cdNextBtn.onclick = () => changeSong(currentSongIndex + 1);
+        cdListBtn.onclick = openMusicModal;
+        closeMusicModal.onclick = closeMusicModalFunc;
+        musicModalMask.onclick = closeMusicModalFunc;
+
+        // 音乐卡片跳转
+        musicCard.onclick = () => {
+            window.location.href = '../4、歌曲页面/歌曲页面.html';
+        };
+
+        // 照片墙卡片跳转
+        photoCard.onclick = () => {
+            window.location.href = "../6、照片墙/照片墙.html";
+        };
+
+        // 书架卡片跳转
+        bookshelfCard.onclick = () => {
+            window.location.href = "../11、书架页面/书架页面.html";
+        };
+
+        // 小说卡片跳转
+        novelCard.onclick = () => {
+            window.location.href = "../12、小说页面/小说页面.html";
+        };
+
+        // 初始化
+        loadSong(currentSongIndex, false);
+    </script>
+</body>
+</html>

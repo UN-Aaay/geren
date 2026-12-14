@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>二次元木纹书架</title>
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+body{
+    background: #f0eef8;
+    padding: 24px 16px;
+    font-family: "Microsoft Yahei", sans-serif;
+    background-image: radial-gradient(#e2dff2 1px, transparent 1px);
+    background-size: 20px 20px;
+}
+/* ========== 顶部导航栏 毛玻璃样式 ========== */
+nav.glass{
+    background: rgba(255,255,255,0.18);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.25);
+    border-radius: 12px;
+    padding: 12px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    max-width: 920px;
+    margin: 0 auto 30px auto;
+    width: 100%;
+}
+nav.glass .logo-group{
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+nav.glass .logo-group img{
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    object-fit: cover;
+}
+nav.glass .logo-group span{
+    font-weight: bold;
+    font-size: 18px;
+    color: #4b2e18;
+}
+nav.glass .nav-links{
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    font-size: 14px;
+}
+nav.glass .nav-links a{
+    color: #4b2e18;
+    text-decoration: none;
+    transition: color 0.2s;
+}
+nav.glass .nav-links a:hover{
+    color: #f9a8d4; /* pink-300 */
+}
+/* ========== 整个书架外层容器 ========== */
+.book-shelf{
+    max-width: 920px;
+    margin: 0 auto;
+    /* 木纹背景（你本地路径，保持不变） */
+    background-image: url('../11.1、书架书籍页面/1、书架背景页面/书架背景1.jpeg');
+    background-size: cover;
+    background-position: center;
+    padding: 42px;
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(60,35,20,0.35);
+    border: 6px solid #8b5a2b;
+    position: relative;
+}
+/* 半透明遮罩，让木纹不会太抢视觉 */
+.book-shelf::before{
+    content: '';
+    position: absolute;
+    inset:0;
+    background: rgba(255,249,252,0.22);
+    border-radius:10px;
+    z-index:0;
+}
+.book-shelf > *{
+    position:relative;
+    z-index:1;
+}
+/* 书架每一行 */
+.shelf-row{
+    display:flex;
+    gap:18px;
+    padding-bottom: 26px;
+    /* 木板隔板，木纹加深 */
+    border-bottom: 8px solid #704828;
+    border-image: linear-gradient(90deg, #603c20, #906038, #603c20) 1;
+    margin-bottom: 26px;
+    align-items:center;
+}
+/* 单个书籍格子：统一长方形尺寸，无边框 */
+.book-box{
+    border-radius: 10px;
+    overflow:hidden;
+    background:#fff;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    transition: all 0.25s ease;
+    box-shadow: 0 3px 6px rgba(170,120,190,0.12);
+    /* 统一长方形尺寸 */
+    width:140px;
+    height:180px;
+}
+.book-box:hover{
+    transform: translateY(-4px);
+    box-shadow: 0 8px 16px rgba(80,45,20,0.35), 0 6px 14px rgba(170,120,190,0.25);
+}
+/* 封面图片容器 */
+.cover-wrap{
+    width:100%;
+    height:100%;
+}
+.book-box img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+}
+/* 空占位格子样式 */
+.book-empty{
+    background:rgba(255,255,255,0.35);
+    border:2px dashed #c9a889;
+}
+.tip{
+    text-align:center;
+    color:#4b2e18;
+    margin-top:12px;
+    font-size:14px;
+    text-shadow: 0 0 4px rgba(255,255,255,0.6);
+}
+</style>
+</head>
+<body>
+    <!-- 顶部导航 -->
+    <nav class="glass">
+        <div class="logo-group">
+            <!-- 导航栏小头像（圆角方形） -->
+            <img src="../2、个人页面/头像.jpg" alt="logo" />
+            <span>huhuの宝藏之地</span>
+        </div>
+        <div class="nav-links">
+            <a href="../index.html">首页</a>
+            <a href="../3.1、项目页面/3、项目页面.html">项目</a>
+            <a href="../6、照片墙/照片墙.html">图片墙</a>
+            <a href="../4、歌曲页面/歌曲页面.html">音乐</a>
+            <a href="../8、说说页面/说说页面.html">说说</a>
+            <a href="../7、留言页面/留言页面.html">留言</a>
+            <a href="../9、关于我/关于我 页面.html">关于</a>
+        </div>
+    </nav>
+<div class="book-shelf">
+    <!-- 第一排 -->
+    <div class="shelf-row row1">
+        <!-- 【带图+跳转链接】 修改href跳转地址，修改src图片地址 -->
+        <a href="xxx.html">
+            <div class="book-box">
+                <div class="cover-wrap">
+                    <img src="../11.1、书架书籍页面/2、网络与Linux安全攻防/网络与Linux安全攻防.jpg" alt="">
+                </div>
+            </div>
+        </a>
+        <!-- 空占位格子，后续你自己加图片和链接 -->
+        <a href="">
+            <div class="book-box book-empty">
+                <div class="cover-wrap"></div>
+            </div>
+        </a>
+        <a href="">
+            <div class="book-box book-empty">
+                <div class="cover-wrap"></div>
+            </div>
+        </a>
+        <a href="">
+            <div class="book-box book-empty">
+                <div class="cover-wrap"></div>
+            </div>
+        </a>
+    </div>
+    <!-- 第二排 -->
+    <div class="shelf-row row2">
+        <a href="">
+            <div class="book-box book-empty">
+                <div class="cover-wrap"></div>
+            </div>
+        </a>
+        <a href="">
+            <div class="book-box book-empty">
+                <div class="cover-wrap"></div>
+            </div>
+        </a>
+        <a href="">
+            <div class="book-box book-empty">
+                <div class="cover-wrap"></div>
+            </div>
+        </a>
+        <a href="">
+            <div class="book-box book-empty">
+                <div class="cover-wrap"></div>
+            </div>
+        </a>
+    </div>
+    <!-- 第三排 -->
+    <div class="shelf-row row3">
+        <a href="">
+            <div class="book-box book-empty">
+                <div class="cover-wrap"></div>
+            </div>
+        </a>
+    </div>
+    <div class="tip">✨ 点击封面进入对应页面 ✨</div>
+</div>
+<!-- 删掉了全部上传js、input上传控件 -->
+</body>
+</html>

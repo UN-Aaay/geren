@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>云端杂谈</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="font-awesome-4.7.0/css/font-awesome.min.css">
+<script>
+tailwind.config={
+    theme:{
+        extend:{
+            colors:{primary:'#b4b8ff'},
+        }
+    }
+}
+</script>
+<style type="text/tailwindcss">
+@layer utilities {
+    .glass {
+        background: rgba(32, 38, 62, 0.42);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border:1px solid rgba(255,255,255,0.1);
+    }
+    .glass-nav {
+        background: linear-gradient(180deg,rgba(20,24,48,0.55) 0%,rgba(24,28,56,0.35)100%);
+        backdrop-filter: blur(18px);-webkit-backdrop-filter: blur(18px);
+        border-bottom:1px solid rgba(255,255,255,0.08);
+    }
+    .glass-tag{background:rgba(48,56,90,0.45);border:1px solid rgba(255,255,255,0.08);}
+    .glass-tag-active{background:rgba(90,100,220,0.55);border:1px solid rgba(160,170,255,0.4);}
+    .star {
+        position:absolute;width:3px;height:3px;background:#a0b8ff;border-radius:99px;
+        box-shadow:0 0 6px #a0b8ff;animation:twinkle 4s infinite ease-in-out;
+    }
+    .nav-link {
+        position:relative;color:rgba(255,255,255,0.72);font-size:13px;padding:6px 10px;transition:color 0.25s ease;
+    }
+    .nav-link:hover{color:#fff;}
+    .nav-link::after{
+        content:"";position:absolute;left:10px;right:10px;bottom:2px;height:1px;
+        background:linear-gradient(90deg,transparent,rgba(180,184,255,0.6),transparent);
+        transform:scaleX(0);transform-origin:center;transition:transform 0.3s ease;
+    }
+    .nav-link:hover::after{transform:scaleX(1);}
+    @keyframes twinkle{
+        0%,100%{opacity:0.15;transform:scale(0.7);}
+        50%{opacity:0.9;transform:scale(1.1);}
+    }
+    /* 杂谈瀑布流 masonry */
+    .talk-masonry {
+        column-count:3;column-gap:20px;
+    }
+    @media(max-width:1200px){.talk-masonry{column-count:2;}}
+    @media(max-width:720px){.talk-masonry{column-count:1;}}
+    .talk-item {break-inside:avoid;margin-bottom:22px;}
+}
+</style>
+<style>
+/*卡片右上角emoji角标*/
+.card-badge{
+    position:absolute;top:8px;right:8px;
+    background:rgba(0,0,0,0.35);
+    backdrop-filter:blur(6px);
+    font-size:11px;padding:2px 6px;border-radius:6px;
+}
+</style>
+</head>
+<body class="min-h-screen text-white overflow-x-hidden">
+
+<!--背景层 星空+朦胧大图-->
+<div class="fixed inset-0 -z-10 bg-[#181b38]">
+    <div class="absolute inset-0 bg-[url('https://picsum.photos/id/1042/1920/1080')] bg-cover bg-center opacity-25"></div>
+    <div class="star" style="top:8%;left:7%"></div>
+    <div class="star" style="top:21%;left:33%;animation-delay:0.7s"></div>
+    <div class="star" style="top:14%;left:62%;animation-delay:1.3s"></div>
+    <div class="star" style="top:38%;left:74%;animation-delay:2s"></div>
+    <div class="star" style="top:52%;left:22%;animation-delay:0.4s"></div>
+    <div class="star" style="top:66%;left:81%;animation-delay:2.6s"></div>
+    <div class="star" style="top:82%;left:13%;animation-delay:3.1s"></div>
+</div>
+
+    <!-- 导航栏 -->
+    <header class="glass-nav sticky top-0 z-40 w-full">
+        <div class="container mx-auto px-4 md:px-8">
+            <div class="flex items-center justify-between h-16">
+                <a href="#" class="flex items-center gap-2">
+                    <img src="../2、个人页面/头像.jpg" alt="avatar"
+                        class="w-8 h-8 rounded-full border border-white/20 object-cover" />
+                    <span class="font-semibold tracking-wide text-[15px]">huhu <span
+                            class="text-primary">⚡宝藏之地</span></span>
+                </a>
+                <nav class="hidden lg:flex items-center gap-1">
+                    <a href="../index.html" class="nav-link">首页</a>
+                    <a href="../2.1、个人页面/2、个人页面.html" class="nav-link">博客</a>
+                    <a href="../3.1、项目页面/3、项目页面.html" class="nav-link">项目</a>
+                    <a href="../6、照片墙/照片墙.html" class="nav-link">图片墙</a>
+                    <a href="../4、歌曲页面/歌曲页面.html" class="nav-link">音乐</a>
+                    <a href="../8、说说页面/说说页面.html" class="nav-link">说说</a>
+                    <a href="../7、留言页面/留言页面.html" class="nav-link">留言</a>
+                    <a href="../9、关于我/关于我 页面.html" class="nav-link">关于</a>
+                </nav>
+                <button class="lg:hidden glass p-2 rounded-lg"><i class="fa fa-bars"></i></button>
+            </div>
+        </div>
+    </header>
+
+<main class="container mx-auto px-4 md:px-8 py-10">
+    <!--页面头部：标题+副标题+搜索框-->
+    <div class="text-center mb-7">
+        <h1 class="text-[clamp(1.9rem,3vw,2.6rem)] font-bold">云端杂谈</h1>
+        <p class="text-slate-300 text-sm mt-1 italic">"代码、学术、提瓦特与泰拉大陆的碎片记录"</p>
+        <!--搜索框-->
+        <div class="glass rounded-xl max-w-2xl mx-auto mt-5">
+            <div class="flex items-center px-4 py-3 gap-3">
+                <i class="fa fa-search text-slate-400"></i>
+                <input id="talkSearch" type="text" placeholder="搜寻被遗忘的思绪..."
+                       class="bg-transparent flex-1 outline-none text-sm text-white placeholder:text-slate-400">
+            </div>
+        </div>
+    </div>
+
+    <!--标签筛选栏-->
+    <div class="mb-8 overflow-x-auto">
+        <div class="flex justify-center gap-2 flex-nowrap min-w-max px-2">
+            <button class="talk-tag-btn glass-tag-active px-3 py-1 rounded-md text-xs" data-tag="all">全部</button>
+            <button class="talk-tag-btn glass-tag px-3 py-1 rounded-md text-xs" data-tag="日常">#日常</button>
+            <button class="talk-tag-btn glass-tag px-3 py-1 rounded-md text-xs" data-tag="博客更新">#博客更新</button>
+            <button class="talk-tag-btn glass-tag px-3 py-1 rounded-md text-xs" data-tag="Codex">#Codex</button>
+            <button class="talk-tag-btn glass-tag px-3 py-1 rounded-md text-xs" data-tag="AI">#AI</button>
+            <button class="talk-tag-btn glass-tag px-3 py-1 rounded-md text-xs" data-tag="Agent">#Agent</button>
+            <button class="talk-tag-btn glass-tag px-3 py-1 rounded-md text-xs" data-tag="Yumi">#Yumi</button>
+            <button class="talk-tag-btn glass-tag px-3 py-1 rounded-md text-xs" data-tag="Hermes">#Hermes</button>
+            <button class="talk-tag-btn glass-tag px-3 py-1 rounded-md text-xs" data-tag="博客运行">#博客运行</button>
+            <button class="talk-tag-btn glass-tag px-3 py-1 rounded-md text-xs" data-tag="开源预告">#开源预告</button>
+            <button class="talk-tag-btn glass-tag px-3 py-1 rounded-md text-xs" data-tag="学术投稿">#学术投稿</button>
+            <button class="talk-tag-btn glass-tag px-3 py-1 rounded-md text-xs" data-tag="友链更新">#友链更新</button>
+            <button class="talk-tag-btn glass-tag px-3 py-1 rounded-md text-xs" data-tag="小猫">#小猫</button>
+            <button class="talk-tag-btn glass-tag px-3 py-1 rounded-md text-xs" data-tag="学术脑洞">#学术脑洞</button>
+            <button class="talk-tag-btn glass-tag px-3 py-1 rounded-md text-xs" data-tag="明日方舟">#明日方舟</button>
+        </div>
+    </div>
+
+    <!--杂谈瀑布流容器-->
+    <div class="talk-masonry max-w-7xl mx-auto" id="talkWrap">
+        <!-- ==========示例卡片，复制整段新增杂谈========== -->
+        <div class="talk-item" data-tags="日常 Codex AI 博客更新" data-title="好久不见，这次让Codex来搭把手">
+            <div class="glass rounded-xl overflow-hidden relative cursor-pointer">
+                <span class="card-badge">⭐开心</span>
+                <div class="p-4">
+                    <div class="text-xs text-primary mb-2">2026-10-15 16:13:51</div>
+                    <h4 class="font-bold text-base mb-2">好久不见，这次让 Codex 来搭把手</h4>
+                    <p class="text-xs text-slate-300 leading-relaxed mb-3">好像已经很久没认真更新博客了。隔了一段时间再打开，还是想继续往这里放点东西，技术笔记也好，随手写的杂谈也好，哪怕只是几句说说，留在自己的小站里。过段时间再回来看看，也挺有意思。这次先折腾了一件小事：把博客的更新流程和 Codex …</p>
+                    <div class="flex flex-wrap gap-1.5">
+                        <span class="glass-tag px-2 py-0.5 rounded text-[10px]">#日常</span>
+                        <span class="glass-tag px-2 py-0.5 rounded text-[10px]">#博客更新</span>
+                        <span class="glass-tag px-2 py-0.5 rounded text-[10px]">#Codex</span>
+                        <span class="glass-tag px-2 py-0.5 rounded text-[10px]">#AI</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="talk-item" data-tags="日常 学术脑洞" data-title="守得云开见月明">
+            <div class="glass rounded-xl overflow-hidden relative cursor-pointer">
+                <span class="card-badge">😶EMO</span>
+                <img class="h-36 w-full object-cover" src="../3.2、linux学习页面/3、VMware Workstation 部署 Arch Linux 虚拟机实验报告/图片1.jpeg" alt="">
+                <div class="p-4">
+                    <div class="text-xs text-primary mb-2">2026-04-15 09:33:33</div>
+                    <h4 class="font-bold text-base mb-2">守得云开见月明</h4>
+                    <p class="text-xs text-slate-300 leading-relaxed mb-3">第8次了，调整好心态，总会段中的，加油！</p>
+                    <div class="flex flex-wrap gap-1.5">
+                        <span class="glass-tag px-2 py-0.5 rounded text-[10px]">#日常</span>
+                        <span class="glass-tag px-2 py-0.5 rounded text-[10px]">#学术脑洞</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+    </div>
+</main>
+
+<script>
+//==== 导航跳转逻辑（不再显示loading，直接跳转） ====
+document.querySelectorAll('.nav-link-loading').forEach(el=>{
+    el.onclick=function(e){
+        e.preventDefault();
+        const url=this.dataset.href;
+        if(!url||url==='#')return;
+        window.location.href=url;
+    }
+})
+
+//==== 标签筛选 + 搜索过滤 逻辑 ====
+const talkItems = document.querySelectorAll('.talk-item');
+const tagBtns = document.querySelectorAll('.talk-tag-btn');
+const searchInput = document.getElementById('talkSearch');
+
+let activeTag = "all";
+
+//标签按钮点击
+tagBtns.forEach(btn=>{
+    btn.onclick = ()=>{
+        tagBtns.forEach(b=>{b.classList.remove('glass-tag-active');b.classList.add('glass-tag');})
+        btn.classList.remove('glass-tag');btn.classList.add('glass-tag-active');
+        activeTag = btn.dataset.tag;
+        filterTalk();
+    }
+})
+
+//搜索框输入
+searchInput.oninput = ()=> filterTalk();
+
+//核心过滤函数：同时匹配标签+搜索文本
+function filterTalk(){
+    const keyword = searchInput.value.trim().toLowerCase();
+    talkItems.forEach(item=>{
+        const itemTags = item.dataset.tags.split(' ');
+        const itemTitle = item.dataset.title.toLowerCase();
+        const tagOk = (activeTag === 'all') || itemTags.includes(activeTag);
+        const searchOk = (keyword === '') || itemTitle.includes(keyword);
+        if(tagOk && searchOk){
+            item.style.display='block';
+        }else{
+            item.style.display='none';
+        }
+    })
+}
+</script>
+</body>
+</html>
